@@ -32,7 +32,8 @@ func main() {
 	log.Println("database connected")
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /register", registerHandler(db))
+	mux.HandleFunc("POST /login", loginHandler(db))
 
 	log.Println("server listening on http://localhost:8080")
-	log.Fatal(http.ListenAndServe("localhost:8080", mux))
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }
