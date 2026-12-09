@@ -1,11 +1,15 @@
 package main
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -38,6 +42,27 @@ func loginHandler(db *pgxpool.Pool) http.HandlerFunc {
 			http.Error(w, "invalid email or password", http.StatusUnauthorized)
 			return
 		}
+
+		raw := make([]byte, 32)
+		if _, err := rand.Read(raw); err != nil {
+			http.Error(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		token := hex.EncodeToString(raw)
+		sum := sha256.Sum256([]byte(token))
+		tokenHash := hex.EncodeToString(sum[:])
+
+		_, err = db.Exec(r.Context(),
+			`INSERT INTO sessions (token_hash, user_id, expires_at)
+	 			VALUES ($1, $2::text::bigint, $3)`,
+			tokenHash, id, time.Now().Add(30*24*time.Hour))
+		if err != nil {
+			log.Printf("insert session: %v", err)
+			http.Error(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		_, _ = db.Exec(r.Context(),
+			`UPDATE users SET last_login_at = now() WHERE id = $1::text::bigint`, id)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"id": id, "email": email})
