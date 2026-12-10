@@ -34,6 +34,12 @@ func main() {
 	mux.HandleFunc("POST /register", registerHandler(db))
 	mux.HandleFunc("POST /login", loginHandler(db))
 
+	mux.HandleFunc("POST /transactions", requireAuth(db, createTransactionHandler(db)))
+	mux.HandleFunc("GET /transactions", requireAuth(db, listTransactionsHandler(db)))
+	mux.HandleFunc("GET /transactions/{id}", requireAuth(db, getTransactionHandler(db)))
+	mux.HandleFunc("PUT /transactions/{id}", requireAuth(db, updateTransactionHandler(db)))
+	mux.HandleFunc("DELETE /transactions/{id}", requireAuth(db, deleteTransactionHandler(db)))
+
 	log.Println("server listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }

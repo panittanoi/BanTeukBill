@@ -65,6 +65,6 @@ func loginHandler(db *pgxpool.Pool) http.HandlerFunc {
 			`UPDATE users SET last_login_at = now() WHERE id = $1::text::bigint`, id)
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"id": id, "email": email})
+		json.NewEncoder(w).Encode(map[string]string{"id": id, "email": email, "token": token})
 	}
 }

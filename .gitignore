@@ -1,3 +1,4 @@
 slips/
 .env
 node_modules/
+'n*.exe
