@@ -5,12 +5,14 @@ import { ApiError, login } from '@/api/auth';
 import { AuthButton, AuthLink } from '@/components/auth/auth-button';
 import { AuthField } from '@/components/auth/auth-field';
 import { AuthLayout } from '@/components/auth/auth-layout';
+import { useAuth } from '@/context/auth';
 
 type Props = {
   onGoRegister: () => void;
 };
 
 export default function LoginScreen({ onGoRegister }: Props) {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -24,8 +26,12 @@ export default function LoginScreen({ onGoRegister }: Props) {
     setLoading(true);
     setMessage('');
     try {
-      await login(email.trim().toLowerCase(), password);
-      setMessage('เข้าสู่ระบบสำเร็จ');
+      const user = await login(email.trim().toLowerCase(), password);
+      if (!user.token) {
+        setMessage('เซิร์ฟเวอร์ไม่ได้ส่ง token กลับมา');
+        return;
+      }
+      await signIn(user.token);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setMessage('อีเมลหรือรหัสผ่านไม่ถูกต้อง');

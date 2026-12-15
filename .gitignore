@@ -2,3 +2,5 @@ slips/
 .env
 node_modules/
 'n*.exe
+
+backend/backend.exe
