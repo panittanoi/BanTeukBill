@@ -54,7 +54,6 @@ export default function DateRangePicker({ visible, onClose, onApply, selectableD
   }
 
   function onPressDay(key: string) {
-    if (!selectable.has(key)) return;
     if (!start || end) {          // เริ่มเลือกใหม่
       setStart(key);
       setEnd(null);
@@ -149,7 +148,6 @@ export default function DateRangePicker({ visible, onClose, onApply, selectableD
                     className='h-10 items-center justify-center'
                   >
                     <Pressable
-                      disabled={!can}
                       onPress={() => onPressDay(key)}
                       className={`h-9 w-9 items-center justify-center rounded-lg ${
                         isEdge ? 'bg-[#0F766E]' : inRange ? 'bg-[#CCFBF1]' : ''
@@ -161,7 +159,7 @@ export default function DateRangePicker({ visible, onClose, onApply, selectableD
                             ? 'font-bold text-white'
                             : can
                               ? 'font-bold text-[#0F766E]'
-                              : 'text-gray-300'
+                              : 'text-gray-700'
                         }
                       >
                         {day}
@@ -176,7 +174,7 @@ export default function DateRangePicker({ visible, onClose, onApply, selectableD
           {/* คำอธิบายและปุ่ม */}
           <Text className='mt-3 text-[12px] font-bold'>{hint}</Text>
           <Text className='mb-3 text-[11px] text-gray-500'>
-            Only dates with transactions are selectable.
+            Days with transactions are highlighted.
           </Text>
 
           <View className='flex-row gap-2'>

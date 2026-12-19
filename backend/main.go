@@ -36,6 +36,7 @@ func main() {
 
 	mux.HandleFunc("POST /transactions", requireAuth(db, createTransactionHandler(db)))
 	mux.HandleFunc("GET /transactions", requireAuth(db, listTransactionsHandler(db)))
+	mux.HandleFunc("GET /transactions/summary", requireAuth(db, summaryHandler(db)))
 	mux.HandleFunc("GET /transactions/{id}", requireAuth(db, getTransactionHandler(db)))
 	mux.HandleFunc("PUT /transactions/{id}", requireAuth(db, updateTransactionHandler(db)))
 	mux.HandleFunc("DELETE /transactions/{id}", requireAuth(db, deleteTransactionHandler(db)))

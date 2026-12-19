@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -105,7 +106,7 @@ func (in *transactionInput) normalize() string {
 		{"slip_path", in.SlipPath, 500},
 	}
 	for _, l := range limits {
-		if l.v != nil && len(*l.v) > l.max {
+		if l.v != nil && utf8.RuneCountInString(*l.v) > l.max {
 			return l.name + " is too long"
 		}
 	}
@@ -289,6 +290,22 @@ func listTransactionsHandler(db *pgxpool.Pool) authedHandler {
 			}
 			add("t.transaction_at >= $%d", start)
 			add("t.transaction_at < $%d", start.AddDate(0, 1, 0))
+		}
+		if v := q.Get("from"); v != "" {
+			d, err := time.ParseInLocation("2006-01-02", v, thaiZone)
+			if err != nil {
+				http.Error(w, "from must be YYYY-MM-DD", http.StatusBadRequest)
+				return
+			}
+			add("t.transaction_at >= $%d", d)
+		}
+		if v := q.Get("to"); v != "" {
+			d, err := time.ParseInLocation("2006-01-02", v, thaiZone)
+			if err != nil {
+				http.Error(w, "to must be YYYY-MM-DD", http.StatusBadRequest)
+				return
+			}
+			add("t.transaction_at < $%d", d.AddDate(0, 0, 1)) // รวมทั้งวันสุดท้าย
 		}
 
 		limit, offset := 50, 0
